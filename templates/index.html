@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Ratio Calculator</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="number"],
+        select {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .preset-ratios {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .ratio-btn {
+            padding: 8px 12px;
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .ratio-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .results-section {
+            grid-column: 1 / -1;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-card h3 {
+            color: #4a5568;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .result-value {
+            color: #2d3748;
+            font-family: 'Courier New', monospace;
+        }
+
+        .conversions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .conversion-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .conversion-unit {
+            font-weight: bold;
+            color: #667eea;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .conversion-values {
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #e53e3e;
+        }
+
+        .success {
+            background: #c6f6d5;
+            color: #22543d;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #38a169;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .scale-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .scale-input {
+            width: 100px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .conversions-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        }
+
+        .tooltip {
+            position: relative;
+            cursor: help;
+        }
+
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-calculator"></i> Professional Ratio Calculator</h1>
+            <p>Calculate ratios, convert measurements, and scale dimensions with precision</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Input Section -->
+            <div class="card">
+                <h2><i class="fas fa-edit"></i> Dimensions Input</h2>
+
+                <div class="form-group">
+                    <label for="width">Width:</label>
+                    <div class="input-group">
+                        <input type="number" id="width" placeholder="Enter width" step="0.01" min="0.01">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="height">Height:</label>
+                    <div class="input-group">
+                        <input type="number" id="height" placeholder="Enter height" step="0.01" min="0.01">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="unit">Measurement Unit:</label>
+                    <select id="unit">
+                        {% for unit in available_units %}
+                        <option value="{{ unit }}" {% if unit=='px' %}selected{% endif %}>
+                            {{ unit.upper() }}
+                            {% if unit == 'px' %}(Pixels){% endif %}
+                            {% if unit == 'cm' %}(Centimeters){% endif %}
+                            {% if unit == 'mm' %}(Millimeters){% endif %}
+                            {% if unit == 'm' %}(Meters){% endif %}
+                            {% if unit == 'in' %}(Inches){% endif %}
+                            {% if unit == 'pt' %}(Points){% endif %}
+                            {% if unit == 'pc' %}(Picas){% endif %}
+                            {% if unit == 'em' %}(Em units){% endif %}
+                            {% if unit == 'rem' %}(Rem units){% endif %}
+                            {% if unit == 'ft' %}(Feet){% endif %}
+                            {% if unit == 'yd' %}(Yards){% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="scale">Scale Factor:</label>
+                    <div class="scale-controls">
+                        <input type="number" id="scale" class="scale-input" value="1" step="0.1" min="0.1">
+                        <span class="tooltip" data-tooltip="Multiply dimensions by this factor">
+                            <i class="fas fa-info-circle"></i>
+                        </span>
+                    </div>
+                </div>
+
+                <button class="btn" onclick="calculateRatio()">
+                    <i class="fas fa-calculate"></i> Calculate Ratio
+                </button>
+            </div>
+
+            <!-- Preset Ratios Section -->
+            <div class="card">
+                <h2><i class="fas fa-list"></i> Common Ratios</h2>
+                <p style="margin-bottom: 15px; color: #666;">Click a ratio and set a reference dimension:</p>
+
+                <div class="form-group">
+                    <label>Reference Dimension:</label>
+                    <div class="input-group">
+                        <input type="number" id="reference-dimension" placeholder="100" value="100" step="0.01"
+                            min="0.01">
+                        <select id="reference-type">
+                            <option value="width">Width</option>
+                            <option value="height">Height</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="preset-ratios">
+                    {% for ratio_key, ratio_value in common_ratios.items() %}
+                    <div class="ratio-btn" onclick="applyPresetRatio('{{ ratio_key }}')">
+                        {{ ratio_key }}
+                        {% if ratio_key == '1.618:1' %}
+                        <small>(Golden)</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <button class="btn btn-secondary" style="margin-top: 15px;" onclick="calculateFromPreset()">
+                    <i class="fas fa-magic"></i> Apply Selected Ratio
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading Animation -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Calculating...</p>
+        </div>
+
+        <!-- Results Section -->
+        <div class="card results-section" id="results" style="display: none;">
+            <h2><i class="fas fa-chart-bar"></i> Results</h2>
+            <div class="results-grid" id="results-content">
+                <!-- Results will be populated here -->
+            </div>
+        </div>
+
+        <!-- Messages -->
+        <div id="messages"></div>
+    </div>
+
+    <script>
+        let selectedRatio = null;
+
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            clearMessages();
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function showMessage(message, type = 'error') {
+            const messagesDiv = document.getElementById('messages');
+            messagesDiv.innerHTML = `<div class="${type}">${message}</div>`;
+        }
+
+        function clearMessages() {
+            document.getElementById('messages').innerHTML = '';
+        }
+
+        function applyPresetRatio(ratio) {
+            selectedRatio = ratio;
+            // Highlight selected ratio
+            document.querySelectorAll('.ratio-btn').forEach(btn => {
+                btn.style.background = '#f7fafc';
+                btn.style.color = '#333';
+                btn.style.borderColor = '#e2e8f0';
+            });
+
+            event.target.style.background = '#667eea';
+            event.target.style.color = 'white';
+            event.target.style.borderColor = '#667eea';
+        }
+
+        function calculateFromPreset() {
+            if (!selectedRatio) {
+                showMessage('Please select a ratio first', 'error');
+                return;
+            }
+
+            const referenceDimension = parseFloat(document.getElementById('reference-dimension').value);
+            const referenceType = document.getElementById('reference-type').value;
+            const unit = document.getElementById('unit').value;
+
+            if (!referenceDimension || referenceDimension <= 0) {
+                showMessage('Please enter a valid reference dimension', 'error');
+                return;
+            }
+
+            showLoading();
+
+            const data = {
+                ratio: selectedRatio,
+                reference_dimension: referenceDimension,
+                reference_type: referenceType,
+                unit: unit
+            };
+
+            fetch('/preset-ratio', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    if (data.error) {
+                        showMessage(data.error, 'error');
+                    } else {
+                        // Set the calculated dimensions and calculate ratio
+                        document.getElementById('width').value = data.width;
+                        document.getElementById('height').value = data.height;
+                        document.getElementById('unit').value = data.unit;
+
+                        showMessage(`Applied ${data.ratio} ratio successfully!`, 'success');
+
+                        // Automatically calculate the ratio
+                        setTimeout(() => calculateRatio(), 500);
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    showMessage('Error applying preset ratio: ' + error.message, 'error');
+                });
+        }
+
+        function calculateRatio() {
+            const width = parseFloat(document.getElementById('width').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const unit = document.getElementById('unit').value;
+            const scaleFactor = parseFloat(document.getElementById('scale').value) || 1;
+
+            if (!width || !height || width <= 0 || height <= 0) {
+                showMessage('Please enter valid width and height values', 'error');
+                return;
+            }
+
+            showLoading();
+
+            const data = {
+                width: width,
+                height: height,
+                unit: unit,
+                scale_factor: scaleFactor
+            };
+
+            fetch('/calculate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading();
+                    if (data.error) {
+                        showMessage(data.error, 'error');
+                    } else {
+                        displayResults(data);
+                        showMessage('Calculation completed successfully!', 'success');
+                    }
+                })
+                .catch(error => {
+                    hideLoading();
+                    showMessage('Error calculating ratio: ' + error.message, 'error');
+                });
+        }
+
+        function displayResults(data) {
+            const resultsDiv = document.getElementById('results-content');
+
+            resultsDiv.innerHTML = `
+                <!-- Original Dimensions -->
+                <div class="result-card">
+                    <h3><i class="fas fa-ruler"></i> Original Dimensions</h3>
+                    <div class="result-item">
+                        <span class="result-label">Width:</span>
+                        <span class="result-value">${data.original.width} ${data.original.unit}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Height:</span>
+                        <span class="result-value">${data.original.height} ${data.original.unit}</span>
+                    </div>
+                </div>
+
+                <!-- Scaled Dimensions -->
+                <div class="result-card">
+                    <h3><i class="fas fa-expand-arrows-alt"></i> Scaled Dimensions</h3>
+                    <div class="result-item">
+                        <span class="result-label">Width:</span>
+                        <span class="result-value">${data.scaled.width} ${data.scaled.unit}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Height:</span>
+                        <span class="result-value">${data.scaled.height} ${data.scaled.unit}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Scale Factor:</span>
+                        <span class="result-value">${data.scaled.scale_factor}x</span>
+                    </div>
+                </div>
+
+                <!-- Ratio Information -->
+                <div class="result-card">
+                    <h3><i class="fas fa-chart-pie"></i> Ratio Analysis</h3>
+                    <div class="result-item">
+                        <span class="result-label">Decimal Ratio:</span>
+                        <span class="result-value">${data.ratio.decimal}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Simplified Ratio:</span>
+                        <span class="result-value">${data.ratio.simplified}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Percentage:</span>
+                        <span class="result-value">${data.ratio.percentage}%</span>
+                    </div>
+                </div>
+
+                <!-- Unit Conversions -->
+                <div class="result-card" style="grid-column: 1 / -1;">
+                    <h3><i class="fas fa-exchange-alt"></i> Unit Conversions</h3>
+                    <div class="conversions-grid">
+                        ${Object.entries(data.conversions).map(([unit, values]) => `
+                            <div class="conversion-item">
+                                <div class="conversion-unit">${unit}</div>
+                                <div class="conversion-values">
+                                    W: ${values.width}<br>
+                                    H: ${values.height}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('results').style.display = 'block';
+        }
+
+        // Add Enter key support for inputs
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputs = document.querySelectorAll('input[type="number"]');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') {
+                        calculateRatio();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
